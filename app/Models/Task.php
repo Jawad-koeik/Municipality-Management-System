@@ -12,6 +12,10 @@ class Task extends Model
 {
     use SoftDeletes;
 
+    protected $attributes = [
+        'status' => 'todo',
+    ];
+
     protected function casts(): array
     {
         return [

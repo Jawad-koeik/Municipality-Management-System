@@ -14,15 +14,37 @@
 | Development track | Laravel (PHP 8.3) — Web-based Application |
 | Team leader | Jad Assaf |
 | Team members and responsibilities | • Jawad Koeik Hamza Hussein Hadi shehab Jad Assaf Sarah mazeh Ghadeer ghaith /  Dr. Ali Ghorayeb (SRS Author / Supervisor) |
-| TDD version | 1.0 |
-| Last updated | 27-11-2026 |
+| TDD version | 1.1 (4-week scope cut) |
+| Last updated | 18-12-2026 |
 | PRD reference | `docs/PRD.md` (Version 1.0) |
 | CDM reference | `php.cdm` (PowerDesigner CDM, 11 core entities) |
 | Review status | Draft |
 
+### 4-Week MVP Scope Cut (decided 18-12-2026)
+
+The team has 4 weeks (until about 15-01-2027) with 6 people. Where this document and the list below disagree, **the list below wins**.
+
+| Area | Decision for the 4-week MVP |
+| --- | --- |
+| Interface | **Web only.** Blade pages in `routes/web.php` with session auth. No `routes/api.php`, no `/api/v1`, no Sanctum tokens. Forms post to web routes and get redirects + flash messages back (validation errors come back as `422` only for JSON requests). |
+| Sign-in | Email + password only. **No SSO.** |
+| PDF | **mPDF** (`mpdf/mpdf`, already in `composer.json`) for receipts and report PDFs, because it shapes Arabic text and supports RTL. |
+| Excel | **CSV export** (UTF-8 with BOM so Excel opens Arabic correctly) instead of `.xlsx`. |
+| Scheduled report emails | **Dropped.** Reports are exported on demand. |
+| Notifications | Sent synchronously (no queue worker in Docker yet) through `App\Notifications\StatusChanged`: database + mail (`MAIL_MAILER=log`) + mock SMS (`App\Services\Sms\LogSmsSender`). |
+| Payments | Mock gateway only (PC-04). |
+| Permit expiry | Optional scheduled command; manual "mark expired" is acceptable for the demo. |
+
+**Shared building blocks every module must use** (added 18-12-2026):
+
+- **Ownership (BR-02):** citizen-owned models use `App\Models\Concerns\BelongsToCitizen`. Lists use `Model::visibleTo($user)`, single records use the model's Policy (`app/Policies`). Admin passes every Policy check (`Gate::before`).
+- **Status workflow + audit (BR-04, §7.2):** models with a status use `App\Models\Concerns\HasStatusHistory` and define `STATUS_TRANSITIONS`. Change status only with `$model->transitionTo($to, $actor, $note)`; it validates the move, writes `status_histories` with the actor and notifies the owner.
+- **Documents (BR-05):** upload with `App\Services\DocumentService::store()` (validation `DocumentService::RULES`), files are private, download through `route('documents.download', $document)`.
+- **UI:** extend `layouts.app`, add one line to its `$navItems` list, use the Blade components in `resources/views/components` (`x-input`, `x-select`, `x-textarea`, `x-button`, `x-card`, `x-page-header`, `x-alert`, `x-status-badge`, `x-status-history`, `x-empty-state`), and wrap every string in `__()` with an Arabic entry in `lang/ar.json`.
+
 ### Executive Technical Summary
 
-The Municipality Management System (MMS) is a modular **Laravel 13 (PHP 8.3)** web application backed by **MySQL 8.0**, **Nginx**, and **Redis** (optional/configured for cache/queues), containerized with **Docker Compose**. The application follows Laravel's MVC architecture with a unified **Arabic-first (RTL)** web frontend (Blade + Tailwind CSS v4 + Vite 8, `dir="rtl"`, `lang="ar"`) and RESTful API endpoints for integrations, enforcing server-side Role-Based Access Control (RBAC) across six municipal roles. All core entities from the Conceptual Data Model (`users`, `citizens`, `requests`, `permits`, `payments`, `projects`, `tasks`, `employees`, `attendance`, `events`, `documents`) plus supporting `roles` and `departments` lookup tables are persisted in MySQL with strict foreign-key integrity. For the MVP, payment processing, SMS, and email notifications are implemented behind service interfaces using **mock/log adapters**, while PDF/Excel exports (with Arabic-capable PDF rendering) and audit trails ensure municipal transparency and compliance.
+The Municipality Management System (MMS) is a modular **Laravel 13 (PHP 8.3)** web application backed by **MySQL 8.0**, **Nginx**, and **Redis** (optional/configured for cache/queues), containerized with **Docker Compose**. The application follows Laravel's MVC architecture with a unified **Arabic-first (RTL)** web frontend (Blade + Tailwind CSS v4 + Vite 8, `dir="rtl"`, `lang="ar"`) enforcing server-side Role-Based Access Control (RBAC) across six municipal roles. All core entities from the Conceptual Data Model (`users`, `citizens`, `requests`, `permits`, `payments`, `projects`, `tasks`, `employees`, `attendance`, `events`, `documents`) plus supporting `roles` and `departments` lookup tables are persisted in MySQL with strict foreign-key integrity. For the MVP, payment processing, SMS, and email notifications are implemented behind service interfaces using **mock/log adapters**, while PDF/Excel exports (with Arabic-capable PDF rendering) and audit trails ensure municipal transparency and compliance.
 
 ### Requirements Traceability
 
@@ -43,11 +65,11 @@ The Municipality Management System (MMS) is a modular **Laravel 13 (PHP 8.3)** w
 | Layer | Technology / version | Responsibility | Justification |
 | --- | --- | --- | --- |
 | Frontend / UI | Laravel Blade + Tailwind CSS `^4.0.0` + Vite `^8.0.0` (**Arabic RTL**, `dir="rtl"`, `lang="ar"`) | Server-rendered Arabic Citizen Portal, Admin/Staff Dashboards, Forms, `lang/ar/` translations | Already configured in `package.json` and `vite.config.js`; Tailwind v4 logical/RTL utilities cleanly support Arabic-first UI without SPA overhead |
-| Backend / API | Laravel `^13.17` on PHP `^8.3` (FPM) | Business logic, MVC controllers, FormRequest validation, Policies, REST API | Specified by SRS and already initialized in `composer.json` and `Dockerfile` |
+| Backend / API | Laravel `^13.17` on PHP `^8.3` (FPM) | Business logic, MVC controllers, FormRequest validation, Policies (web routes only for the MVP) | Specified by SRS and already initialized in `composer.json` and `Dockerfile` |
 | Database | MySQL `8.0` | Primary relational data store | Configured in `docker-compose.yml` (`mms_mysql`); provides ACID transactions and strict FK integrity |
 | ORM / database access | Laravel Eloquent ORM & Migrations | Schema management, relationships, query building | Built into Laravel; enforces clean model relationships and migration versioning |
-| Authentication & RBAC | Laravel Session Auth + Sanctum (for API) + Laravel Policies/Middleware | Login, SSO readiness, role/department enforcement | Native Laravel security with bcrypt (`BCRYPT_ROUNDS=12`), CSRF/XSS protection |
-| Cache / Queues | Database driver (current `.env.example`) / Redis (production target per SRS) | Background email/SMS notifications, scheduled reports | Configured for zero-extra-infra locally via DB driver, seamlessly switchable to Redis |
+| Authentication & RBAC | Laravel Session Auth + Laravel Policies/Middleware (no Sanctum/SSO in the MVP) | Login (throttled), role/department enforcement, active-account check | Native Laravel security with bcrypt (`BCRYPT_ROUNDS=12`), CSRF/XSS protection |
+| Cache / Queues | Database driver (current `.env.example`) / Redis (production target per SRS) | Cache and sessions (notifications run synchronously in the MVP) | Configured for zero-extra-infra locally via DB driver, seamlessly switchable to Redis |
 | File storage | Laravel `Storage` (`local` disk in dev, S3-compatible in prod) | Permit attachments, project documents, generated receipts | Native abstraction already wired in `.env.example` (`FILESYSTEM_DISK`) |
 | Web Server / Container | Nginx (`nginx:stable-alpine`) + Docker Compose | Reverse proxy to `php-fpm` (`mms_app:9000`) on port `8080` | Already implemented in `docker-compose.yml` and `Docker/nginx.conf` |
 | Testing / CI | PHPUnit `^12.5.12`, Laravel Pint `^1.27`, Mockery `^1.6` | Unit, feature, and RBAC integration tests; PSR-12 formatting | Pre-installed in `composer.json` (`require-dev`) |
@@ -55,7 +77,7 @@ The Municipality Management System (MMS) is a modular **Laravel 13 (PHP 8.3)** w
 **External dependencies (confirmed MVP mocks):**
 - **Mock Payment Gateway (`MockPaymentGateway`):** Implements `PaymentGatewayInterface` to simulate payment approval/decline flows and generate receipt numbers locally without live bank credentials.
 - **Mock SMS & Email Notifications (`LogSmsService` + `MAIL_MAILER=log`):** Implements `SmsServiceInterface` and Laravel Notifications, logging/storing simulated SMS & email payloads asynchronously via Laravel Queues so all notification triggers are testable without external providers.
-- **Arabic PDF Generation:** Use an Arabic-shaping-compatible PDF library (e.g., `mpdf` / `niklasravnsborg/laravel-pdf` or headless browser PDF) for receipts and exported reports so Arabic text renders properly right-to-left.
+- **Arabic PDF Generation:** `mpdf/mpdf` for receipts and exported reports, so Arabic text renders properly right-to-left. Spreadsheet exports are CSV.
 
 ---
 
@@ -76,7 +98,7 @@ flowchart TD
         Projects["Urban Planning & Projects"]
         HR["HR, Attendance & Payroll"]
         Events["Events & Public Notices"]
-        Reports["Dashboards & PDF/Excel Export"]
+        Reports["Dashboards & PDF/CSV Export"]
     end
 
     App --> Auth
@@ -105,16 +127,16 @@ flowchart TD
 | Finance & Billing Module | Manages property tax, utility bills, payments, and PDF receipts | Payment requests, gateway callbacks | `payments` records, receipts, budget summaries |
 | Urban Planning Module | Tracks municipal projects, tasks, budgets, and timelines | Planner input, `projects` & `tasks` | Project progress & archived `documents` |
 | HR & Staff Module | Manages employees, attendance check-in/out, leaves, and payroll | Staff/HR input, `employees` & `attendance` | Calculated hours, payroll runs |
-| Events & Reporting Module | Publishes events/notices; aggregates analytics & exports PDF/Excel | Cross-module queries | Calendar views, PDF/Excel files |
+| Events & Reporting Module | Publishes events/notices; aggregates analytics & exports PDF/CSV | Cross-module queries | Calendar views, PDF/CSV files |
 | MySQL 8.0 (`mms_mysql`) | Stores all relational data with ACID transactions & FK constraints | Eloquent queries | Persisted entities & query results |
 
 ### 2.3 Primary Request / Data Flow
 
-1. **Authentication:** User submits credentials to `/login`; Laravel verifies bcrypt password hash, creates an authenticated session (or Sanctum token), and loads `role_id` and `department_id`.
+1. **Authentication:** User submits credentials to `/login`; Laravel verifies bcrypt password hash, creates an authenticated session, and loads `role_id` and `department_id`.
 2. **Citizen Request Submission:** Authenticated Citizen submits a request (`POST /requests`) validated by a `FormRequest`. Controller creates a `requests` row (`status = pending`, `submission_date = now()`) and dispatches a queued notification.
 3. **Staff Review & Action:** Clerk or Officer views department-scoped queue (`GET /requests`), updates status (`PATCH /requests/{id}`), or issues a permit/receipt. Policies verify role and ownership before any mutation.
 4. **Payment & Receipting:** Citizen or Finance Officer initiates payment (`POST /payments`); gateway adapter processes or records the transaction inside a DB transaction, updates `status = paid`, and generates a downloadable receipt.
-5. **Cross-Cutting Audit & Reporting:** Reporting controllers query aggregated read-only views and stream PDF/Excel exports without blocking transactional tables.
+5. **Cross-Cutting Audit & Reporting:** Reporting controllers query aggregated read-only views and stream PDF/CSV exports without blocking transactional tables.
 
 ### 2.4 Architecture Boundaries
 
@@ -235,9 +257,13 @@ erDiagram
     DOCUMENTS {
         bigint id PK
         string title
-        string link
         bigint uploaded_by FK
-        string related_entity
+        string documentable_type
+        bigint documentable_id
+        string path
+        string original_name
+        string mime_type
+        int version
     }
 ```
 
@@ -257,14 +283,14 @@ erDiagram
 | **employees** | Employees (`EMPLOYEES`) | Stores municipal staff employment & salary data | `id` (PK), `user_id` (FK), `position`, `department_id` (FK), `hire_date`, `salary` | N:1 → `users`, N:1 → `departments`, 1:N → `attendance` |
 | **attendance** | Attendance (`ATTENDANCE`) | Tracks daily check-in/out and hours worked | `id` (PK), `employee_id` (FK), `date`, `check_in`, `check_out`, `hours_worked` | N:1 → `employees` |
 | **events** | Events (`EVENTS`) | Stores municipal events & public announcements | `id` (PK), `title`, `description`, `date`, `target_audience` | Standalone (targeted by audience/department) |
-| **documents** | Documents (`DOCUMENTS`) | Centralized document archive linked to entities | `id` (PK), `title`, `link`, `uploaded_by` (FK), `related_entity` | N:1 → `users` |
+| **documents** | Documents (`DOCUMENTS`) | Centralized document archive linked to entities | `id` (PK), `title`, `uploaded_by` (FK), `documentable_type/id` (polymorphic parent), `path`, `original_name`, `mime_type`, `size`, `version` | N:1 → `users`, N:1 → parent record |
 
 ### 3.3 Data Lifecycle
 
 1. **Creation:** Citizens self-register (`users` + `citizens` created in one DB transaction); Admins provision staff accounts (`users` + `employees`). Citizens create `requests` and `permits`; Finance Officers or payment callbacks create `payments`; Planners create `projects` and `tasks`.
 2. **Update:** Statuses on `requests`, `permits`, `projects`, `tasks`, and `payments` are updated only via authorized controllers/services with policy checks.
 3. **Archival / Deletion:** Soft deletes (`deleted_at`) or status deactivation (`status = inactive` / `archived`) are used instead of hard deletes to preserve municipal audit trails, financial records, and historical documents.
-4. **Audit Requirements:** Timestamps (`created_at`, `updated_at`) are maintained on all tables; `documents` records `uploaded_by` and `related_entity`; sensitive status/payment mutations are logged.
+4. **Audit Requirements:** Timestamps (`created_at`, `updated_at`) are maintained on all tables; `documents` records `uploaded_by`, its parent record and a version; every status change is written to `status_histories` with the acting user.
 
 ---
 
@@ -311,7 +337,18 @@ MMS uses **MySQL 8.0** (`Municipality-Management-System` database) with InnoDB e
     - `id` (BIGINT PK), `title` (VARCHAR(150) NOT NULL), `description` (TEXT NOT NULL), `date` (DATETIME NOT NULL), `target_audience` (VARCHAR(100) NOT NULL — `all`, `citizens`, `staff`, or department), timestamps.
 
 12. **`documents`**
-    - `id` (BIGINT PK), `title` (VARCHAR(150) NOT NULL), `link` (VARCHAR(500) NOT NULL), `uploaded_by` (BIGINT FK → `users.id`), `related_entity` (VARCHAR(100) NOT NULL — e.g. `permit:12`, `project:4`), timestamps.
+    - `id` (BIGINT PK), `title` (VARCHAR(150) NOT NULL), `uploaded_by` (BIGINT FK → `users.id`), `documentable_type` + `documentable_id` (polymorphic parent, e.g. `permit` / 12), `disk`, `path` (VARCHAR(500)), `original_name`, `mime_type`, `size`, `version` (INT, starts at 1 per parent + title), timestamps, soft deletes.
+
+13. **Added 18-12-2026 (migrations `2026_12_18_*`)**
+    - `status_histories`: polymorphic `subject`, `from_status`, `to_status`, `changed_by` (FK → `users.id`), `note`, `created_at` (BR-04).
+    - `notifications`: Laravel database notifications.
+    - `requests` and `permits`: `reviewed_by` (FK → `users.id`), `rejection_reason`; `permits.renewal_of_id` (FK → `permits.id`); `permits.related_documents` removed (use `documents`).
+    - `bills`: what a citizen owes (`citizen_id`, `bill_type`, `amount`, `period_start/end`, `due_date`, `status` unpaid/paid/cancelled, polymorphic `billable` e.g. a permit, `issued_by`).
+    - `payments`: `bill_id` (FK → `bills.id`), `method`, `recorded_by`.
+    - `budgets` (`department_id`, `fiscal_year`, `amount`) and `expenses` (`department_id`, `project_id`, `category`, `amount`, `date`, `recorded_by`).
+    - `leave_requests` (`employee_id`, `type`, `start_date`, `end_date`, `days`, `reason`, `status`, `reviewed_by`, `reviewed_at`).
+    - `payroll_runs` (`year`, `month` unique, `status` draft/processed, `processed_by`, `processed_at`) and `payslips` (`payroll_run_id`, `employee_id`, `base_salary`, `bonuses`, `deductions`, `net_salary`).
+    - `events`: `created_by`, `department_id` (for department-targeted notices). `departments`: `name_en`.
 
 ### 4.3 Data Integrity & Security Rules
 
@@ -322,16 +359,16 @@ MMS uses **MySQL 8.0** (`Municipality-Management-System` database) with InnoDB e
 
 ---
 
-## 5. API & Interface Design
+## 5. Route & Interface Design
 
 ### 5.1 Route / Endpoint Overview
 
-Web routes (`routes/web.php`) serve Blade views for the Citizen Portal and Staff Dashboards; API routes (`routes/api.php`, prefixed `/api/v1`) support integrations and async UI actions.
+Web routes (`routes/web.php`) serve Blade views for the Citizen Portal and Staff Dashboards. **There is no JSON API in the MVP** (4-week scope cut); the paths below are web routes protected by `auth`, `role:` middleware and Policies.
 
 | ID | Method | Path | Required Role | Purpose | PRD Ref |
 | --- | --- | --- | --- | --- | --- |
 | EP-01 | POST | `/register` | Public | Register a Citizen account (forces Citizen role) | R7 |
-| EP-02 | POST | `/login` | Public | Authenticate user session / API token | R7 |
+| EP-02 | POST | `/login` | Public | Authenticate user session (throttled: 5 failed tries per email + IP per minute) | R7 |
 | EP-03 | GET / POST | `/requests` | Citizen (own) / Clerk / Admin | List or submit certificate/service requests | R1 |
 | EP-04 | PATCH | `/requests/{id}/status` | Clerk / Admin | Update request status & trigger notification | R1 |
 | EP-05 | GET / POST | `/permits` | Citizen (own) / Clerk / Admin | Apply for or list permits | R2 |
@@ -341,27 +378,27 @@ Web routes (`routes/web.php`) serve Blade views for the Citizen Portal and Staff
 | EP-09 | CRUD | `/projects` & `/tasks` | Urban Planner / Admin | Manage municipal projects, budgets, tasks | R4 |
 | EP-10 | CRUD | `/employees` & `/attendance` | HR Manager / Admin | Manage staff, attendance, leave & payroll | R5 |
 | EP-11 | GET / POST | `/events` | Public (GET) / Admin (POST) | View calendar or publish events/notices | R6 |
-| EP-12 | GET | `/reports/export` | Admin / Finance / HR / Planner | Export PDF or Excel reports | R6 |
+| EP-12 | GET | `/reports/export` | Admin / Finance / HR / Planner | Export PDF or CSV reports | R6 |
 
 ### 5.2 Detailed Contracts (Critical Operations)
 
-#### EP-03 — Submit Citizen Service / Certificate Request (`POST /api/v1/requests`)
-- **Auth:** Authenticated user with `Citizen` role (`citizen_id` derived from `auth()->user()->citizen->id`, never from request body).
-- **Body (JSON):** `{ "type": "residency", "description": "Need residency certificate for bank" }`
-- **Success (`201 Created`):** `{ "success": true, "data": { "id": 101, "type": "residency", "status": "pending", "submission_date": "2026-11-27T20:15:00Z" } }`
-- **Errors:** `401` Unauthenticated, `403` Not a Citizen, `422` Validation failed.
+#### EP-03 — Submit Citizen Service / Certificate Request (`POST /requests`)
+- **Auth:** Authenticated user with `Citizen` role (`citizen_id` derived from `auth()->user()->citizen->id`, never from the form).
+- **Form fields:** `type` (one of `ServiceRequest::TYPES`), `description`, optional `document` (`DocumentService::RULES`).
+- **Success:** redirect to the request page with a `success` flash; the record starts as `pending` with `submission_date = now()`.
+- **Errors:** redirect to login (guest), `403` not a citizen, validation errors back on the form.
 
-#### EP-06 — Review & Approve Permit (`PATCH /api/v1/permits/{id}/review`)
-- **Auth:** Authenticated `Clerk / Staff` or `Admin / Mayor`.
-- **Body (JSON):** `{ "status": "approved", "issue_date": "2026-11-28", "expiry_date": "2027-11-28" }`
-- **Success (`200 OK`):** `{ "success": true, "data": { "id": 42, "status": "approved", "issue_date": "2026-11-28", "expiry_date": "2027-11-28" } }`
-- **Errors:** `403` Unauthorized role, `404` Permit not found, `409` Invalid state transition (e.g., already expired/finalized), `422` Invalid dates (`expiry_date <= issue_date`).
+#### EP-06 — Review & Approve Permit (`PATCH /permits/{permit}/review`)
+- **Auth:** `PermitPolicy::review` (Clerk / Staff or Admin / Mayor, never the applicant).
+- **Form fields:** `status` (`under_review`, `approved`, `rejected`), `issue_date`, `expiry_date` (after `issue_date`), `rejection_reason` (required when rejecting).
+- **Success:** `$permit->transitionTo($status, $user, $note, ['issue_date' => ..., 'expiry_date' => ...])`, then redirect with a `success` flash.
+- **Errors:** `403` unauthorized, `404` not found, `InvalidStatusTransition` shown as a form error (e.g. already rejected), validation errors for bad dates.
 
-#### EP-07 — Process Payment (`POST /api/v1/payments`)
-- **Auth:** Authenticated `Citizen` (paying own bill) or `Finance Officer`.
-- **Body (JSON):** `{ "citizen_id": 12, "amount": 150.00, "payment_type": "property_tax" }` (Note: for Citizens, `citizen_id` is overridden by authenticated profile).
-- **Success (`201 Created`):** `{ "success": true, "data": { "id": 88, "status": "paid", "receipt_number": "MMS-REC-2026-0088" } }`
-- **Errors:** `402` Payment gateway declined, `403` Unauthorized, `422` Negative/zero amount.
+#### EP-07 — Process Payment (`POST /payments`)
+- **Auth:** `PaymentPolicy::create` — a `Citizen` paying one of their own bills, or a `Finance Officer` recording a payment.
+- **Form fields:** `bill_id` (a citizen may only pick their own unpaid bills), `method`; amount and type come from the bill.
+- **Success:** payment + receipt number (e.g. `MMS-REC-2026-0088`) saved in one `DB::transaction()`, bill marked `paid`, redirect to the receipt page with a `success` flash.
+- **Errors:** mock gateway decline shown as a form error and the payment saved as `failed`, `403` unauthorized, validation errors for a wrong bill.
 
 ---
 
@@ -429,7 +466,7 @@ Web routes (`routes/web.php`) serve Blade views for the Citizen Portal and Staff
 | T-04 | R3 | Feature | Finance Officer records payment & fetches receipt. | Payment `status = paid`; `receipt_number` generated. |
 | T-05 | R4 | Feature | Urban Planner creates project and assigns task to staff. | `projects` and `tasks` rows linked with valid FKs. |
 | T-06 | R5 | Feature | HR Manager logs attendance check-in/out and runs payroll. | `hours_worked` calculated; non-HR roles blocked (`403`). |
-| T-07 | R6 | Feature | Admin exports PDF/Excel report. | `200 OK` with downloadable PDF/Excel content-type. |
+| T-07 | R6 | Feature | Admin exports PDF/CSV report. | `200 OK` with downloadable PDF (`application/pdf`) or CSV (`text/csv`) content. |
 | T-08 | R7 | Security | Citizen B requests `/requests/{citizenA_id}`. | `403 Forbidden` / `404 Not Found`; zero data exposed. |
 | T-09 | R7 | Security | Public `/register` payload includes `role_id = admin`. | Created user is assigned `Citizen` role only. |
 
@@ -466,7 +503,8 @@ docker-compose exec app php artisan migrate --seed
 ```
 
 **Confirmed MVP Environment Flags (`.env`):**
-- `APP_LOCALE=ar` / `APP_FALLBACK_LOCALE=ar` (Arabic RTL UI)
+- `APP_LOCALE=ar` / `APP_FALLBACK_LOCALE=en` (Arabic RTL UI by default, English as fallback)
+- `APP_TIMEZONE=Asia/Beirut`
 - `MAIL_MAILER=log` (Mocked email notifications)
 - `SMS_DRIVER=mock` / `PAYMENT_DRIVER=mock` (Mocked SMS & payment adapters)
 
@@ -478,12 +516,14 @@ docker-compose exec app php artisan migrate --seed
 | --- | --- | --- |
 | Payment/SMS provider API delays or downtime | Could block citizen checkout or status updates. | Isolate behind interfaces; dispatch notifications asynchronously via Laravel Queues. |
 | Unauthorized cross-citizen or cross-department access | Citizen privacy or financial data breach. | Enforce Laravel Policies on every resource route and test with automated RBAC suite (T-08, T-09). |
-| Large PDF/Excel report generation slowing web workers | Poor dashboard responsiveness. | Offload large exports to queued jobs and cache aggregated dashboard metrics. |
+| Large PDF/CSV report generation slowing web workers | Poor dashboard responsiveness. | Offload large exports to queued jobs and cache aggregated dashboard metrics. |
 | Schema drift from `php.cdm` | Mismatch between conceptual model and migrations. | Keep `docs/TDD.md` schema as the migration contract; test `migrate:fresh --seed` in CI. |
 
 ---
 
 ## 11. Implementation Readiness & Milestones (Aligned with SRS Section 9)
+
+> **Note (18-12-2026):** the SRS timeline below is kept for reference. The team is working to the 4-week plan in `MMS_Work_Plan_4_Weeks.docx`; the test IDs (T-01 … T-09) still define when each module is done.
 
 | Milestone | Duration | Deliverable | Completion Condition |
 | --- | --- | --- | --- |
@@ -491,7 +531,7 @@ docker-compose exec app php artisan migrate --seed
 | M2 — Core Modules | 4 weeks | Auth, Citizen Services, Permits & Employee base | T-01, T-02, T-03, T-08, T-09 passing |
 | M3 — Finance & Payroll | 3 weeks | Billing, Payments, Receipts & HR Attendance/Payroll | T-04, T-06 passing |
 | M4 — Projects & Urban Planning | 3 weeks | Projects, Tasks & Document Repository | T-05 passing |
-| M5 — Reports & Dashboards | 2 weeks | Events Calendar, Role Dashboards, PDF/Excel Exports | T-07 passing |
+| M5 — Reports & Dashboards | 2 weeks | Events Calendar, Role Dashboards, PDF/CSV Exports | T-07 passing |
 | M6 — Testing, QA & Deployment | 3 weeks | Full PHPUnit suite, security audit, Docker prod setup | 100% MVP acceptance test passing; deployment guide verified |
 
 ---

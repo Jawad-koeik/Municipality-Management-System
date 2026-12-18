@@ -2,10 +2,19 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\DocumentController;
+use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    $events = Event::query()
+        ->whereIn('target_audience', ['all', 'citizens'])
+        ->where('date', '>=', now())
+        ->orderBy('date')
+        ->limit(3)
+        ->get();
+
+    return view('welcome', compact('events'));
 })->name('home');
 
 Route::get('/locale/{locale}', function (string $locale) {
@@ -15,6 +24,12 @@ Route::get('/locale/{locale}', function (string $locale) {
 
     return back();
 })->name('locale.switch');
+
+// Module routes go in the auth group below, one block per module, e.g.:
+//   Route::middleware('role:citizen,clerk')->group(function () {
+//       Route::resource('requests', ServiceRequestController::class)->only(['index', 'create', 'store', 'show']);
+//   });
+// Ownership checks live in the policies (app/Policies), not in the routes.
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -32,4 +47,7 @@ Route::middleware('auth')->group(function () {
 
         return view('dashboard', compact('user'));
     })->name('dashboard');
+
+    Route::get('/documents/{document}/download', [DocumentController::class, 'download'])
+        ->name('documents.download');
 });

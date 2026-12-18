@@ -18,13 +18,19 @@ class AuthenticatedSessionController extends Controller
 
     public function store(LoginRequest $request): RedirectResponse
     {
+        $request->ensureIsNotRateLimited();
+
         $credentials = $request->only('email', 'password');
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+            $request->hitRateLimiter();
+
             return back()
                 ->withErrors(['email' => __('auth.failed')])
                 ->onlyInput('email');
         }
+
+        $request->clearRateLimiter();
 
         if ($request->user()->status !== 'active') {
             Auth::logout();

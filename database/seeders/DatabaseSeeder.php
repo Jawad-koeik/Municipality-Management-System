@@ -17,7 +17,11 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RoleSeeder::class,
             DepartmentSeeder::class,
-            UserSeeder::class,
         ]);
+
+        // Demo accounts all use the password "password": never seed them in production.
+        if (! app()->isProduction()) {
+            $this->call(UserSeeder::class);
+        }
     }
 }
