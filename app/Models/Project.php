@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasDocuments;
+use App\Models\Concerns\HasStatusHistory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,7 +13,20 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['name', 'department_id', 'budget', 'start_date', 'end_date', 'status'])]
 class Project extends Model
 {
-    use SoftDeletes;
+    use HasDocuments, HasStatusHistory, SoftDeletes;
+
+    protected $attributes = [
+        'status' => 'planned',
+    ];
+
+    /** TDD 7.2: planned → in_progress → on_hold | completed | cancelled */
+    public const STATUS_TRANSITIONS = [
+        'planned' => ['in_progress', 'cancelled'],
+        'in_progress' => ['on_hold', 'completed', 'cancelled'],
+        'on_hold' => ['in_progress', 'cancelled'],
+        'completed' => [],
+        'cancelled' => [],
+    ];
 
     protected function casts(): array
     {
@@ -30,5 +45,10 @@ class Project extends Model
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
+    }
+
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class);
     }
 }

@@ -71,4 +71,25 @@ class User extends Authenticatable
 
         return in_array($roleSlug, (array) $slugs, true);
     }
+
+    public function isAdmin(): bool
+    {
+        return $this->hasRole(Role::ADMIN);
+    }
+
+    public function isCitizen(): bool
+    {
+        return $this->hasRole(Role::CITIZEN);
+    }
+
+    public function isStaff(): bool
+    {
+        return $this->hasRole(Role::STAFF);
+    }
+
+    /** Phone number used by the mock SMS channel. */
+    public function routeNotificationForSms(): ?string
+    {
+        return $this->citizen?->contact;
+    }
 }

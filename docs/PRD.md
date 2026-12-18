@@ -13,8 +13,8 @@
 | Team leader | Jad Assaf |
 | Team members | • Jawad Koeik Hamza Hussein Hadi shehab Jad Assaf Sarah mazeh Ghadeer ghaith 
 / Supervised by: Dr. Ali Ghorayeb (SRS Author) |
-| PRD version | 1.0 |
-| Last updated | 27-11-2026 |
+| PRD version | 1.1 |
+| Last updated | 18-12-2026 |
 | Source SRS document | `Municipality Management System - SRS (Laravel)` (Version 1.0, November 2026) |
 | Discovery & Validation document | Not yet validated (derived from SRS v1.0) |
 | Review status | Draft |
@@ -185,6 +185,7 @@ Citizens can register, submit certificate or service requests and permit applica
 - Native iOS/Android mobile applications (web-based responsive application only).
 - Automated AI legal/zoning adjudication without human municipal approval.
 - Hardware biometric time-clock integration (attendance is recorded via the web platform).
+- **4-week scope cut (18-12-2026):** single sign-on (SSO), a public JSON/REST API, scheduled report emailing, and native `.xlsx` files. Reports export as PDF and CSV (CSV opens in Excel).
 
 ### 5.3 Product Rules & Constraints
 

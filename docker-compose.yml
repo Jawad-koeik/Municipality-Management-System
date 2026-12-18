@@ -39,7 +39,7 @@ services:
       MYSQL_PASSWORD: secret
       MYSQL_ROOT_PASSWORD: root_secret
     ports:
-      - "3307:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - mms_mysql_data:/var/lib/mysql
     healthcheck:

@@ -6,4 +6,40 @@
 @theme {
     --font-sans: 'Cairo', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Main colour: a calm municipal green. Use brand-700 for text/buttons on white (contrast > 7:1). */
+    --color-brand-50: #eef8f4;
+    --color-brand-100: #d5eee3;
+    --color-brand-200: #aedcc9;
+    --color-brand-300: #7cc3a8;
+    --color-brand-400: #4aa583;
+    --color-brand-500: #2a8968;
+    --color-brand-600: #1d6f54;
+    --color-brand-700: #185a45;
+    --color-brand-800: #154838;
+    --color-brand-900: #123c2f;
+}
+
+@layer base {
+    /* Arabic script needs more room between lines than Latin text. */
+    html[lang='ar'] body {
+        line-height: 1.85;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+}
+
+/* Soft dotted pattern used behind the home page hero. */
+@utility bg-dots {
+    background-image: radial-gradient(var(--color-brand-200) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
 }

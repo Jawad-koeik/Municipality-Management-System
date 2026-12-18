@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('layouts.guest')
 
 @section('title', __('Log in') . ' - ' . __('Municipality Management System'))
 

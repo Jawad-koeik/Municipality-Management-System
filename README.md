@@ -87,12 +87,21 @@ All seeded accounts use the password **`password`**:
 - Full 13-table MySQL schema, Eloquent models/relationships, and seeders (`roles`, `departments`, `users`, `citizens`, `requests`, `permits`, `payments`, `projects`, `tasks`, `employees`, `attendance`, `events`, `documents`).
 - Authentication (`/login`, `/register`, `/logout`), `RoleMiddleware` (`role:...`), and role-aware `/dashboard`.
 - Bilingual English (LTR) / Arabic (RTL) switcher (`/locale/{en|ar}` + `lang/ar.json`).
+- Shared platform pieces (see the "4-Week MVP Scope Cut" section at the top of `docs/TDD.md`):
+  - Login throttling and automatic logout of inactive/suspended accounts.
+  - Policies + `visibleTo($user)` scope so citizens only see their own records (`app/Policies`, `app/Models/Concerns/BelongsToCitizen.php`).
+  - Status workflows with an audit trail: `$model->transitionTo('approved', $user, 'note')` (`app/Models/Concerns/HasStatusHistory.php`).
+  - Private document uploads with versions: `app/Services/DocumentService.php`, download via `route('documents.download', $document)`.
+  - Mocked notifications (database + log mail + log SMS): `app/Notifications/StatusChanged.php`.
+  - Layout with role-aware navigation, flash messages, error pages and form components (`resources/views/components`).
+  - Schema additions: `status_histories`, `notifications`, `bills`, `budgets`, `expenses`, `leave_requests`, `payroll_runs`, `payslips` and new columns (migrations `2026_12_18_*`).
 
 **How teammates should work:**
 1. Pull the latest `main` before starting: `git pull origin main`
 2. Create a feature branch for your assigned module: `git checkout -b feature/<module-name>`
-3. Use `__('...')` for all UI text and Tailwind logical classes (`ms-`, `me-`, `ps-`, `pe-`, `text-start`) so English/Arabic RTL both work.
-4. Run `docker-compose exec app php artisan test` before opening a Pull Request into `main`.
+3. Build on the shared pieces above instead of writing your own (status changes only through `transitionTo()`, uploads only through `DocumentService`, lists through `visibleTo()`), and add your module's menu link to `$navItems` in `resources/views/layouts/app.blade.php`.
+4. Use `__('...')` for all UI text and Tailwind logical classes (`ms-`, `me-`, `ps-`, `pe-`, `text-start`) so English/Arabic RTL both work.
+5. Run `docker-compose exec app php artisan test` before opening a Pull Request into `main`.
 
 ---
 
