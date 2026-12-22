@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['citizen_id', 'bill_id', 'amount', 'payment_type', 'method', 'date', 'status', 'receipt_number', 'recorded_by'])]
+#[Fillable(['citizen_id', 'bill_id', 'amount', 'payment_type', 'method', 'date', 'receipt_number', 'recorded_by'])]
 class Payment extends Model
 {
     use BelongsToCitizen, HasStatusHistory, SoftDeletes;

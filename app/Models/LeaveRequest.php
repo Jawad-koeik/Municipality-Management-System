@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['employee_id', 'type', 'start_date', 'end_date', 'days', 'reason', 'status', 'reviewed_by', 'reviewed_at'])]
+#[Fillable(['employee_id', 'type', 'start_date', 'end_date', 'days', 'reason', 'reviewed_by', 'reviewed_at'])]
 class LeaveRequest extends Model
 {
     use HasStatusHistory, SoftDeletes;

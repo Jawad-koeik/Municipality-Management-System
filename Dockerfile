@@ -7,6 +7,8 @@ RUN apt-get update && apt-get install -y \
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
+COPY Docker/php.ini /usr/local/etc/php/conf.d/uploads.ini
+
 WORKDIR /var/www
 
 COPY . .

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['citizen_id', 'bill_type', 'description', 'amount', 'period_start', 'period_end', 'due_date', 'status', 'billable_type', 'billable_id', 'issued_by'])]
+#[Fillable(['citizen_id', 'bill_type', 'description', 'amount', 'period_start', 'period_end', 'due_date', 'billable_type', 'billable_id', 'issued_by'])]
 class Bill extends Model
 {
     use BelongsToCitizen, SoftDeletes;
