@@ -25,10 +25,8 @@ Route::get('/locale/{locale}', function (string $locale) {
     return back();
 })->name('locale.switch');
 
-// Module routes go in the auth group below, one block per module, e.g.:
-//   Route::middleware('role:citizen,clerk')->group(function () {
-//       Route::resource('requests', ServiceRequestController::class)->only(['index', 'create', 'store', 'show']);
-//   });
+// Module routes do not go in this file. Each module has its own file in routes/modules,
+// and every file there is loaded inside the auth group below.
 // Ownership checks live in the policies (app/Policies), not in the routes.
 
 Route::middleware('guest')->group(function () {
@@ -50,4 +48,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])
         ->name('documents.download');
+
+    foreach (glob(__DIR__.'/modules/*.php') as $moduleRoutes) {
+        Route::group([], $moduleRoutes);
+    }
 });
