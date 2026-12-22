@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['citizen_id', 'type', 'description', 'status', 'submission_date', 'completion_date'])]
+#[Fillable(['citizen_id', 'type', 'description', 'submission_date', 'completion_date'])]
 class ServiceRequest extends Model
 {
     use BelongsToCitizen, HasDocuments, HasStatusHistory, SoftDeletes;

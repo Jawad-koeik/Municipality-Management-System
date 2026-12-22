@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['type', 'applicant_id', 'status', 'issue_date', 'expiry_date', 'renewal_of_id'])]
+#[Fillable(['type', 'applicant_id', 'issue_date', 'expiry_date', 'renewal_of_id'])]
 class Permit extends Model
 {
     use BelongsToCitizen, HasDocuments, HasStatusHistory, SoftDeletes;
