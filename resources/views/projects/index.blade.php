@@ -53,7 +53,7 @@
                                 value="{{ $department->id }}"
                                 @selected((string) request('department_id') === (string) $department->id)
                             >
-                                {{ $department->name }}
+                                {{ $department->label() }}
                             </option>
                         @endforeach
                     </select>
@@ -103,7 +103,7 @@
                                 </td>
 
                                 <td class="p-3">
-                                    {{ $project->department?->name ?? '—' }}
+                                    {{ $project->department?->label() ?? '—' }}
                                 </td>
 
                                 <td class="p-3">
