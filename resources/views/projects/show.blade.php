@@ -3,14 +3,12 @@
 @section('content')
     <x-page-header
         :title="$project->name"
-        :description="__('Project Details')"
+        :subtitle="__('Project Details')"
     >
-        <x-slot:actions>
-            <a href="{{ route('projects.edit', $project) }}"
-               class="rounded-lg bg-green-700 px-4 py-2 text-white hover:bg-green-800">
-                {{ __('Edit Project') }}
-            </a>
-        </x-slot:actions>
+        <a href="{{ route('projects.edit', $project) }}"
+           class="rounded-lg bg-green-700 px-4 py-2 text-white hover:bg-green-800">
+            {{ __('Edit Project') }}
+        </a>
     </x-page-header>
 
     <div class="grid gap-6 md:grid-cols-2">
@@ -20,7 +18,7 @@
             <dl class="space-y-3">
                 <div>
                     <dt class="text-sm text-gray-500">{{ __('Department') }}</dt>
-                    <dd class="font-medium">{{ $project->department?->name ?? '-' }}</dd>
+                    <dd class="font-medium">{{ $project->department?->label() ?? '-' }}</dd>
                 </div>
 
                 <div>
@@ -29,12 +27,12 @@
                 </div>
 
                 <div>
-                    <dt class="text-sm text-gray-500">{{ __('Start Date') }}</dt>
+                    <dt class="text-sm text-gray-500">{{ __('Start date') }}</dt>
                     <dd class="font-medium">{{ $project->start_date?->format('Y-m-d') }}</dd>
                 </div>
 
                 <div>
-                    <dt class="text-sm text-gray-500">{{ __('End Date') }}</dt>
+                    <dt class="text-sm text-gray-500">{{ __('End date') }}</dt>
                     <dd class="font-medium">{{ $project->end_date?->format('Y-m-d') ?? '-' }}</dd>
                 </div>
 

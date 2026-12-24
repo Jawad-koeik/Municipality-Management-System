@@ -3,7 +3,7 @@
 @section('content')
     <x-page-header
         :title="__('Edit Project')"
-        :description="__('Update the project information.')"
+        :subtitle="__('Update the project information.')"
     />
 
     <x-card>
@@ -45,7 +45,7 @@
                             value="{{ $department->id }}"
                             @selected(old('department_id', $project->department_id) == $department->id)
                         >
-                            {{ $department->name }}
+                            {{ $department->label() }}
                         </option>
                     @endforeach
                 </select>
@@ -75,7 +75,7 @@
 
             <div>
                 <label for="start_date" class="mb-1 block text-sm font-medium">
-                    {{ __('Start Date') }}
+                    {{ __('Start date') }}
                 </label>
                 <input
                     id="start_date"
@@ -92,7 +92,7 @@
 
             <div>
                 <label for="end_date" class="mb-1 block text-sm font-medium">
-                    {{ __('End Date') }}
+                    {{ __('End date') }}
                 </label>
                 <input
                     id="end_date"
