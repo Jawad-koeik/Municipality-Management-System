@@ -154,5 +154,6 @@
     "Update Project": "تحديث المشروع",
     "Project created successfully.": "تم إنشاء المشروع بنجاح.",
     "Project updated successfully.": "تم تحديث المشروع بنجاح.",
-    "Project deleted successfully.": "تم حذف المشروع بنجاح."
+    "Project deleted successfully.": "تم حذف المشروع بنجاح.",
+    "The payment was declined. Please try again.": "تم رفض عملية الدفع. يرجى المحاولة مرة أخرى."
 }
