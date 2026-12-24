@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Pint and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, gd, zip, bcmath
+          coverage: none
+
+      - name: Install packages
+        run: composer install --no-interaction --prefer-dist
+
+      # The tests need an app key. They use SQLite in memory, so no MySQL is needed.
+      - name: Create .env and app key
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Check formatting
+        run: ./vendor/bin/pint --test
+
+      # Runs even if the formatting check fails, so both problems show at once.
+      - name: Run tests
+        if: ${{ !cancelled() }}
+        run: php artisan test
