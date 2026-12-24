@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['name', 'department_id', 'budget', 'start_date', 'end_date', 'status'])]
 class Project extends Model
 {
-    use HasFactory, HasDocuments, HasStatusHistory, SoftDeletes;
+    use HasDocuments, HasFactory, HasStatusHistory, SoftDeletes;
 
     protected $attributes = [
         'status' => 'planned',
