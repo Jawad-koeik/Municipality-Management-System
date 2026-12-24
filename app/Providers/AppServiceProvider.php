@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Contracts\PaymentGateway;
 use App\Contracts\SmsSender;
 use App\Models\Bill;
 use App\Models\Document;
@@ -13,6 +14,7 @@ use App\Models\Project;
 use App\Models\ServiceRequest;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\Payments\MockPaymentGateway;
 use App\Services\Sms\LogSmsSender;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // PC-04: SMS is mocked in the MVP (SMS_DRIVER=mock).
         $this->app->singleton(SmsSender::class, LogSmsSender::class);
+
+        // PC-04: payments are mocked in the MVP (PAYMENT_DRIVER=mock).
+        $this->app->singleton(PaymentGateway::class, MockPaymentGateway::class);
     }
 
     /**

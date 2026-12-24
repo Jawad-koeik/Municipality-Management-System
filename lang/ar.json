@@ -158,4 +158,6 @@
     "Salary cannot have more than two decimal places.": "يجب ألا يحتوي الراتب على أكثر من منزلتين عشريتين.",
     "Salary cannot be negative.": "لا يمكن أن يكون الراتب سالباً.",
     "Salary exceeds the allowed maximum.": "يتجاوز الراتب الحد الأقصى المسموح به."
+    "The payment was declined. Please try again.": "تم رفض عملية الدفع. يرجى المحاولة مرة أخرى."
 }
+
