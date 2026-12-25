@@ -25,6 +25,7 @@
                 ['route' => 'payments.index', 'label' => 'Payments', 'roles' => ['citizen', 'finance_officer']],
                 ['route' => 'projects.index', 'label' => 'Projects', 'roles' => ['urban_planner']],
                 ['route' => 'employees.index', 'label' => 'Employees', 'roles' => ['hr_manager']],
+                ['route' => 'attendance.index', 'label' => 'Attendance', 'roles' => ['hr_manager', 'finance_officer', 'urban_planner', 'clerk']],
                 ['route' => 'events.index', 'label' => 'Events', 'roles' => ['*']],
                 ['route' => 'reports.index', 'label' => 'Reports', 'roles' => ['finance_officer', 'urban_planner', 'hr_manager']],
             ];
@@ -76,8 +77,10 @@
                            class="px-3 py-2.5 border-b-2 {{ request()->routeIs('dashboard') ? 'border-slate-900 text-slate-900 font-medium' : 'border-transparent text-slate-600 hover:text-slate-900' }}">
                             {{ __('Dashboard') }}
                         </a>
+
                         @foreach ($visibleNav as $item)
                             @php $active = request()->routeIs(Str::beforeLast($item['route'], '.').'.*'); @endphp
+
                             <a href="{{ route($item['route']) }}"
                                class="px-3 py-2.5 border-b-2 {{ $active ? 'border-slate-900 text-slate-900 font-medium' : 'border-transparent text-slate-600 hover:text-slate-900' }}">
                                 {{ __($item['label']) }}
