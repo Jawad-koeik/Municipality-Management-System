@@ -6,6 +6,7 @@ use App\Models\Concerns\BelongsToCitizen;
 use App\Models\Concerns\HasDocuments;
 use App\Models\Concerns\HasStatusHistory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['citizen_id', 'type', 'description', 'submission_date', 'completion_date'])]
 class ServiceRequest extends Model
 {
-    use BelongsToCitizen, HasDocuments, HasStatusHistory, SoftDeletes;
+    use BelongsToCitizen, HasDocuments, HasFactory, HasStatusHistory, SoftDeletes;
 
     protected $attributes = [
         'status' => 'pending',
