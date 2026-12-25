@@ -28,6 +28,7 @@
                 ['route' => 'attendance.index', 'label' => 'Attendance', 'roles' => ['hr_manager', 'finance_officer', 'urban_planner', 'clerk']],
                 ['route' => 'events.index', 'label' => 'Events', 'roles' => ['*']],
                 ['route' => 'reports.index', 'label' => 'Reports', 'roles' => ['finance_officer', 'urban_planner', 'hr_manager']],
+                ['route' => 'staff.index', 'label' => 'Staff Accounts', 'roles' => []], // admin only
             ];
             $currentUser = auth()->user();
             $visibleNav = $currentUser ? array_filter($navItems, fn ($item) => Route::has($item['route'])
