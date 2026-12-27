@@ -306,5 +306,11 @@
     "The leave duration is too long.": "مدة الإجازة طويلة جداً.",
     "You cannot review your own leave request.": "لا يمكنك مراجعة طلب إجازتك الخاص.",
     "Only pending leave requests can be reviewed.": "يمكن مراجعة طلبات الإجازة التي تكون قيد الانتظار فقط.",
-    "Only pending leave requests can be cancelled.": "يمكن إلغاء طلبات الإجازة التي تكون قيد الانتظار فقط."
+    "Only pending leave requests can be cancelled.": "يمكن إلغاء طلبات الإجازة التي تكون قيد الانتظار فقط.",
+    "Pagination Navigation": "التنقل بين الصفحات",
+    "Showing": "عرض",
+    "to": "إلى",
+    "of": "من أصل",
+    "results": "نتيجة",
+    "Go to page :page": "الانتقال إلى الصفحة :page"
 }
