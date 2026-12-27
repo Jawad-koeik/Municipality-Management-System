@@ -26,6 +26,7 @@
                 ['route' => 'projects.index', 'label' => 'Projects', 'roles' => ['urban_planner']],
                 ['route' => 'employees.index', 'label' => 'Employees', 'roles' => ['hr_manager']],
                 ['route' => 'attendance.index', 'label' => 'Attendance', 'roles' => ['hr_manager', 'finance_officer', 'urban_planner', 'clerk']],
+                ['route' => 'leave-requests.index', 'label' => 'Leave Requests', 'roles' => ['hr_manager', 'finance_officer', 'urban_planner', 'clerk']],
                 ['route' => 'events.index', 'label' => 'Events', 'roles' => ['*']],
                 ['route' => 'reports.index', 'label' => 'Reports', 'roles' => ['finance_officer', 'urban_planner', 'hr_manager']],
                 ['route' => 'staff.index', 'label' => 'Staff Accounts', 'roles' => []], // admin only
