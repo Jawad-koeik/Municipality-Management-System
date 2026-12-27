@@ -23,4 +23,17 @@ class StoreServiceRequestRequest extends FormRequest
             'documents.*' => DocumentService::RULES, // applies to each file
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'type.required' => __('Please choose a request type.'),
+            'type.in' => __('Please choose a request type.'),
+            'description.required' => __('Please enter a description.'),
+            'description.max' => __('The description is too long.'),
+            'documents.max' => __('You can upload up to 3 files.'),
+            'documents.*.mimes' => __('Files must be PDF, JPG or PNG.'),
+            'documents.*.max' => __('Each file must be 5 MB or smaller.'),
+        ];
+    }
 }

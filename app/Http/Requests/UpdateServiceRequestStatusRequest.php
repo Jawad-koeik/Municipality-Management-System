@@ -24,4 +24,14 @@ class UpdateServiceRequestStatusRequest extends FormRequest
             'note' => ['nullable', 'required_if:status,rejected', 'string', 'max:1000'],
         ];
     }
+
+    public function messages(): array
+    {
+        return [
+            'status.required' => __('Please choose a valid status.'),
+            'status.in' => __('Please choose a valid status.'),
+            'note.required_if' => __('Please give a reason for the rejection.'),
+            'note.max' => __('The note is too long.'),
+        ];
+    }
 }

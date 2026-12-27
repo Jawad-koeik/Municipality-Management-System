@@ -353,5 +353,15 @@
     "to": "إلى",
     "of": "من أصل",
     "results": "نتيجة",
-    "Go to page :page": "الانتقال إلى الصفحة :page"
+    "Go to page :page": "الانتقال إلى الصفحة :page",
+    "Please choose a request type.": "الرجاء اختيار نوع الطلب.",
+"Please enter a description.": "الرجاء إدخال الوصف.",
+"The description is too long.": "الوصف طويل جداً.",
+"You can upload up to 3 files.": "يمكنك رفع 3 ملفات كحد أقصى.",
+"Files must be PDF, JPG or PNG.": "يجب أن تكون الملفات بصيغة PDF أو JPG أو PNG.",
+"Each file must be 5 MB or smaller.": "يجب ألا يتجاوز حجم كل ملف 5 ميغابايت.",
+"Please choose a valid status.": "الرجاء اختيار حالة صحيحة.",
+"Please give a reason for the rejection.": "الرجاء ذكر سبب الرفض.",
+"The note is too long.": "الملاحظة طويلة جداً.",
+"Back to requests": "العودة إلى الطلبات"
 }

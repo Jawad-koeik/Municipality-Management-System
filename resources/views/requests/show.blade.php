@@ -1,7 +1,9 @@
 @extends('layouts.app')
 
 @section('content')
-    <x-page-header :title="__('Request #:number', ['number' => $serviceRequest->id])" />
+   <x-page-header :title="__('Request #:number', ['number' => $serviceRequest->id])">
+    <x-button variant="secondary" :href="route('requests.index')">{{ __('Back to requests') }}</x-button>
+</x-page-header>
 
     <x-card class="space-y-3">
         <x-status-badge :status="$serviceRequest->status" />
