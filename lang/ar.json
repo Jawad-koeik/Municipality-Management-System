@@ -222,6 +222,17 @@
     "In Review": "قيد المراجعة",
     "Approved": "مقبول",
     "Rejected": "مرفوض",
-    "Completed": "مكتمل"
+    "Completed": "مكتمل",
+     "Status updated.": "تم تحديث الحالة.",
+"Name or reference number": "الاسم أو الرقم المرجعي",
+"Status": "الحالة",
+"All": "الكل",
+"Date": "التاريخ",
+"Filter": "تصفية",
+"Rejection reason": "سبب الرفض",
+"Review Request": "مراجعة الطلب",
+"New status": "الحالة الجديدة",
+"Note to the citizen": "ملاحظة للمواطن",
+"Update Status": "تحديث الحالة"
 }
 

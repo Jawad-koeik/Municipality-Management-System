@@ -15,3 +15,8 @@ Route::middleware('role:citizen,clerk,admin')->group(function () {
         ->name('requests.show');
     Route::post('/requests', [ServiceRequestController::class, 'store'])->name('requests.store');
 });
+Route::middleware('role:clerk,admin')->group(function () {
+    Route::patch('/requests/{serviceRequest}/status', [ServiceRequestController::class, 'updateStatus'])
+        ->whereNumber('serviceRequest')
+        ->name('requests.status');
+});
