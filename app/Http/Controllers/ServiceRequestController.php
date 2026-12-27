@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreServiceRequestRequest;
 use App\Http\Requests\UpdateServiceRequestStatusRequest;
 use App\Models\ServiceRequest;
+use App\Notifications\StatusChanged;
 use App\Services\DocumentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,41 +30,23 @@ class ServiceRequestController extends Controller
         $isCitizen = $request->user()->isCitizen();
 
         $serviceRequests = ServiceRequest::visibleTo($request->user())
-            ->with('citizen.user') // load names in advance, not one query per row
+            ->with('citizen.user')
             ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
             ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
             ->when($filters['date'] ?? null, fn ($query, $date) => $query->whereDate('submission_date', $date))
             ->when($filters['search'] ?? null, function ($query, $search) {
-                // The outer where() puts brackets around the OR
                 $query->where(function ($q) use ($search) {
                     $q->where('id', $search)
                         ->orWhereHas('citizen.user', fn ($user) => $user->where('name', 'like', "%{$search}%"));
                 });
             })
-            // Citizens see newest first; staff handle the oldest first
             ->orderBy('submission_date', $isCitizen ? 'desc' : 'asc')
             ->paginate(10)
-            ->withQueryString(); // keep filters on page 2
+            ->withQueryString();
 
         return view('requests.index', compact('serviceRequests'));
     }
 
-    public function updateStatus(UpdateServiceRequestStatusRequest $request, ServiceRequest $serviceRequest): RedirectResponse
-    {
-        $status = $request->validated('status');
-        $note = $request->validated('note');
-
-        $serviceRequest->transitionTo(
-            $status,
-            $request->user(),
-            $note,
-            $status === 'rejected' ? ['rejection_reason' => $note] : [],
-        );
-
-        return back()->with('success', __('Status updated.'));
-    }
-
-    // The empty submission form
     public function create(): View
     {
         Gate::authorize('create', ServiceRequest::class);
@@ -71,19 +54,9 @@ class ServiceRequestController extends Controller
         return view('requests.create', ['types' => ServiceRequest::TYPES]);
     }
 
-    // One request
-    public function show(ServiceRequest $serviceRequest): View
-    {
-        Gate::authorize('view', $serviceRequest);
-
-        return view('requests.show', compact('serviceRequest'));
-    }
-
     public function store(StoreServiceRequestRequest $request, DocumentService $documents): RedirectResponse
     {
-        // Transaction: if a database write fails, the whole request is rolled back
         $serviceRequest = DB::transaction(function () use ($request, $documents) {
-            // The owner comes from the logged-in user, never from the form
             $serviceRequest = $request->user()->citizen->requests()->create([
                 'type' => $request->validated('type'),
                 'description' => $request->validated('description'),
@@ -97,7 +70,33 @@ class ServiceRequestController extends Controller
             return $serviceRequest;
         });
 
+        // New in Step 8: sent after the data is saved. "null" means there is no previous status.
+        $request->user()->notify(new StatusChanged($serviceRequest, null, $serviceRequest->status));
+
         return redirect()->route('requests.show', $serviceRequest)
             ->with('success', __('Your request was submitted. Reference number: :number', ['number' => $serviceRequest->id]));
+    }
+
+    public function show(ServiceRequest $serviceRequest): View
+    {
+        Gate::authorize('view', $serviceRequest);
+
+        return view('requests.show', compact('serviceRequest'));
+    }
+
+    public function updateStatus(UpdateServiceRequestStatusRequest $request, ServiceRequest $serviceRequest): RedirectResponse
+    {
+        $status = $request->validated('status');
+        $note = $request->validated('note');
+
+        // Saves the status, records the history and notifies the citizen
+        $serviceRequest->transitionTo(
+            $status,
+            $request->user(),
+            $note,
+            $status === 'rejected' ? ['rejection_reason' => $note] : [],
+        );
+
+        return back()->with('success', __('Status updated.'));
     }
 }

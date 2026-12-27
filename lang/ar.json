@@ -233,6 +233,10 @@
 "Review Request": "مراجعة الطلب",
 "New status": "الحالة الجديدة",
 "Note to the citizen": "ملاحظة للمواطن",
-"Update Status": "تحديث الحالة"
+"Update Status": "تحديث الحالة",
+"Service Request": "طلب خدمة",
+":item is now :status.": ":item أصبح الآن :status.",
+"Status update: :item": "تحديث الحالة: :item",
+"Open dashboard": "فتح لوحة التحكم"
 }
 
