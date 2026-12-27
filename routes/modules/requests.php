@@ -1,10 +1,22 @@
 <?php
 
+use App\Http\Controllers\ServiceRequestController;
 use Illuminate\Support\Facades\Route;
 
-// Service requests (slot B).
-// Every route here already requires login (see routes/web.php). Admin is not let in
-// automatically, so list it with the other roles. Example:
-//   Route::middleware('role:citizen,clerk,admin')->group(function () {
-//       Route::resource('requests', ServiceRequestController::class)->only(['index', 'create', 'store', 'show']);
-//   });
+// Service requests (slot B). Login is already required by routes/web.php.
+Route::middleware('role:citizen')->group(function () {
+    Route::get('/requests/create', [ServiceRequestController::class, 'create'])->name('requests.create');
+});
+
+Route::middleware('role:citizen,clerk,admin')->group(function () {
+    Route::get('/requests', [ServiceRequestController::class, 'index'])->name('requests.index');
+    Route::get('/requests/{serviceRequest}', [ServiceRequestController::class, 'show'])
+        ->whereNumber('serviceRequest')
+        ->name('requests.show');
+    Route::post('/requests', [ServiceRequestController::class, 'store'])->name('requests.store');
+});
+Route::middleware('role:clerk,admin')->group(function () {
+    Route::patch('/requests/{serviceRequest}/status', [ServiceRequestController::class, 'updateStatus'])
+        ->whereNumber('serviceRequest')
+        ->name('requests.status');
+});
