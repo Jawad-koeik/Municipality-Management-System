@@ -6,6 +6,7 @@ use App\Models\Concerns\BelongsToCitizen;
 use App\Models\Concerns\HasDocuments;
 use App\Models\Concerns\HasStatusHistory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['type', 'applicant_id', 'issue_date', 'expiry_date', 'renewal_of_id'])]
 class Permit extends Model
 {
-    use BelongsToCitizen, HasDocuments, HasStatusHistory, SoftDeletes;
+    use BelongsToCitizen, HasDocuments, HasFactory, HasStatusHistory, SoftDeletes;
 
     protected $attributes = [
         'status' => 'submitted',
