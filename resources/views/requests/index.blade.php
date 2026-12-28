@@ -2,9 +2,9 @@
 
 @section('content')
     <x-page-header :title="__('Service Requests')">
-        @can('create', App\Models\ServiceRequest::class)
-            <x-button :href="route('requests.create')">{{ __('New Request') }}</x-button>
-        @endcan
+       @if (auth()->user()->isCitizen())
+    <x-button :href="route('requests.create')">{{ __('New Request') }}</x-button>
+@endif
     </x-page-header>
 @unless (auth()->user()->isCitizen())
     <form method="GET" action="{{ route('requests.index') }}" class="grid gap-3 md:grid-cols-5 mb-6 items-end">
