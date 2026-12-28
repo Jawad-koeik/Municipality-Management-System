@@ -377,5 +377,12 @@
 "Please choose a valid status.": "الرجاء اختيار حالة صحيحة.",
 "Please give a reason for the rejection.": "الرجاء ذكر سبب الرفض.",
 "The note is too long.": "الملاحظة طويلة جداً.",
-"Back to requests": "العودة إلى الطلبات"
+"Back to requests": "العودة إلى الطلبات",
+    "Pending service requests": "طلبات الخدمات قيد الانتظار",
+    "There are no numbers to show here yet.": "لا توجد أرقام لعرضها هنا بعد.",
+    "Latest notifications": "أحدث الإشعارات",
+    "Unread: :count": "غير مقروءة: :count",
+    "Mark as read": "تحديد كمقروء",
+    "Mark all as read": "تحديد الكل كمقروء",
+    "No notifications yet.": "لا توجد إشعارات بعد."
 }
