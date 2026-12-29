@@ -15,6 +15,37 @@ use Throwable;
 
 class PermitController extends Controller
 {
+    public function index(Request $request): View
+    {
+        Gate::authorize('viewAny', Permit::class);
+
+        $permits = Permit::visibleTo($request->user())
+            ->latest('id')
+            ->paginate(10);
+
+        return view('permits.index', [
+            'permits' => $permits,
+        ]);
+    }
+
+    public function show(Permit $permit): View
+    {
+        Gate::authorize('view', $permit);
+
+        $permit->load(['documents', 'statusHistories', 'reviewer']);
+
+        $rejectionReason = null;
+        if ($permit->status === 'rejected') {
+            $rejectionReason = $permit->rejection_reason
+                ?: $permit->statusHistories->firstWhere('to_status', 'rejected')?->note;
+        }
+
+        return view('permits.show', [
+            'permit' => $permit,
+            'rejectionReason' => $rejectionReason,
+        ]);
+    }
+
     public function create(Request $request): View
     {
         Gate::authorize('create', Permit::class);
