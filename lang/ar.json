@@ -399,5 +399,13 @@
     "Under Review": "قيد المراجعة",
     "Approved": "تمت الموافقة",
     "Rejected": "مرفوض",
-    "Expired": "منتهي الصلاحية"
+    "Expired": "منتهي الصلاحية",
+    "Pending service requests": "طلبات الخدمات قيد الانتظار",
+    "There are no numbers to show here yet.": "لا توجد أرقام لعرضها هنا بعد.",
+    "Latest notifications": "أحدث الإشعارات",
+    "Unread: :count": "غير مقروءة: :count",
+    "Mark as read": "تحديد كمقروء",
+    "Mark all as read": "تحديد الكل كمقروء",
+    "No notifications yet.": "لا توجد إشعارات بعد."
+
 }

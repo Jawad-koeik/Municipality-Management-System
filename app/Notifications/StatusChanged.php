@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Notifications\Channels\SmsChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
@@ -59,16 +60,44 @@ class StatusChanged extends Notification
         ];
     }
 
+    /**
+     * The sentence for a saved notification, in the language of the person reading it.
+     * The saved 'message' stays in the language of whoever made the change, so it is only
+     * used for notifications that are not about a status.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function textFor(array $data): string
+    {
+        $model = Relation::getMorphedModel($data['subject_type'] ?? '');
+
+        if ($model === null || ! isset($data['subject_id'], $data['to'])) {
+            return $data['message'] ?? '';
+        }
+
+        return self::sentence($model, $data['subject_id'], $data['to']);
+    }
+
+    private static function label(string $model, int|string $id): string
+    {
+        return __(Str::headline(class_basename($model))).' #'.$id;
+    }
+
+    private static function sentence(string $model, int|string $id, string $status): string
+    {
+        return __(':item is now :status.', [
+            'item' => self::label($model, $id),
+            'status' => __(Str::headline($status)),
+        ]);
+    }
+
     private function itemLabel(): string
     {
-        return __(Str::headline(class_basename($this->subject))).' #'.$this->subject->getKey();
+        return self::label($this->subject::class, $this->subject->getKey());
     }
 
     private function summary(): string
     {
-        return __(':item is now :status.', [
-            'item' => $this->itemLabel(),
-            'status' => __(Str::headline($this->to)),
-        ]);
+        return self::sentence($this->subject::class, $this->subject->getKey(), $this->to);
     }
 }

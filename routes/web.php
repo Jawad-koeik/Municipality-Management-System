@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\NotificationController;
 use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 
@@ -40,11 +42,13 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    Route::get('/dashboard', function () {
-        $user = auth()->user()->load(['role', 'department']);
+    // Dashboard numbers do not go here. Each module adds its own card in app/Dashboard/Cards.
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-        return view('dashboard', compact('user'));
-    })->name('dashboard');
+    Route::patch('/notifications/read', [NotificationController::class, 'markAllAsRead'])
+        ->name('notifications.read-all');
+    Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
 
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])
         ->name('documents.download');
