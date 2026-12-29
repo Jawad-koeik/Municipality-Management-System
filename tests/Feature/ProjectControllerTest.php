@@ -105,4 +105,59 @@ class ProjectControllerTest extends TestCase
                 ->assertForbidden();
         }
     }
+
+    public function test_urban_planner_can_transition_project_and_history_is_saved(): void
+    {
+        $planner = User::where('email', 'planner@mms.test')->firstOrFail();
+
+        $project = Project::factory()->create([
+            'status' => 'planned',
+        ]);
+
+        $this->actingAs($planner)
+            ->post(route('projects.status', $project), [
+                'status' => 'in_progress',
+            ])
+            ->assertRedirect(route('projects.show', $project));
+
+        $this->assertDatabaseHas('projects', [
+            'id' => $project->id,
+            'status' => 'in_progress',
+        ]);
+
+        $this->assertDatabaseHas('status_histories', [
+            'subject_type' => 'project',
+            'subject_id' => $project->id,
+            'from_status' => 'planned',
+            'to_status' => 'in_progress',
+            'changed_by' => $planner->id,
+        ]);
+    }
+
+    public function test_invalid_project_transition_is_rejected_without_changes(): void
+    {
+        $planner = User::where('email', 'planner@mms.test')->firstOrFail();
+
+        $project = Project::factory()->create([
+            'status' => 'planned',
+        ]);
+
+        $this->actingAs($planner)
+            ->post(route('projects.status', $project), [
+                'status' => 'completed',
+            ])
+            ->assertSessionHasErrors('status');
+
+        $this->assertDatabaseHas('projects', [
+            'id' => $project->id,
+            'status' => 'planned',
+        ]);
+
+        $this->assertDatabaseMissing('status_histories', [
+            'subject_type' => 'project',
+            'subject_id' => $project->id,
+            'from_status' => 'planned',
+            'to_status' => 'completed',
+        ]);
+    }
 }

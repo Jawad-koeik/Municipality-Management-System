@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\InvalidStatusTransition;
 use App\Models\Department;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class ProjectController extends Controller
 {
@@ -84,6 +86,42 @@ class ProjectController extends Controller
         $project->load(['department', 'tasks', 'documents']);
 
         return view('projects.show', compact('project'));
+    }
+
+    /**
+     * Change a project's status through its allowed workflow.
+     */
+    public function updateStatus(Request $request, Project $project)
+    {
+        Gate::authorize('update', $project);
+
+        $validated = $request->validate([
+            'status' => [
+                'required',
+                'string',
+                'in:'.implode(',', array_keys(Project::STATUS_TRANSITIONS)),
+            ],
+            'note' => [
+                'nullable',
+                'string',
+                'required_if:status,on_hold,cancelled',
+            ],
+        ]);
+
+        $status = $validated['status'];
+        $note = $validated['note'] ?? null;
+
+        try {
+            $project->transitionTo($status, $request->user(), $note);
+        } catch (InvalidStatusTransition $exception) {
+            throw ValidationException::withMessages([
+                'status' => $exception->getMessage(),
+            ]);
+        }
+
+        return redirect()
+            ->route('projects.show', $project)
+            ->with('success', __('Project status updated successfully.'));
     }
 
     /**

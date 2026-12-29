@@ -6,7 +6,7 @@
         :subtitle="__('Project Details')"
     >
         <a href="{{ route('projects.edit', $project) }}"
-           class="rounded-lg bg-green-700 px-4 py-2 text-white hover:bg-green-800">
+           class="inline-flex items-center rounded-lg bg-brand-700 px-5 py-3 font-semibold text-white shadow-sm hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2">
             {{ __('Edit Project') }}
         </a>
     </x-page-header>
@@ -62,6 +62,83 @@
             @endforelse
         </x-card>
     </div>
+
+    @php
+        $allowedStatuses = $project::STATUS_TRANSITIONS[$project->status] ?? [];
+    @endphp
+
+    <x-card>
+        <h2 class="mb-4 text-lg font-semibold">{{ __('Change Project Status') }}</h2>
+
+        @if (count($allowedStatuses) > 0)
+            <form method="POST" action="{{ route('projects.status', $project) }}" class="space-y-4">
+                @csrf
+
+                <div>
+                    <label for="status" class="mb-1 block text-sm font-medium">
+                        {{ __('Next Status') }}
+                    </label>
+
+                    <select
+                        id="status"
+                        name="status"
+                        required
+                        class="w-full rounded-lg border-gray-300"
+                    >
+                        <option value="">{{ __('Select status') }}</option>
+
+                        @foreach ($allowedStatuses as $status)
+                            <option value="{{ $status }}" @selected(old('status') === $status)>
+                                {{ __(ucwords(str_replace('_', ' ', $status))) }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                    @error('status')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="note" class="mb-1 block text-sm font-medium">
+                        {{ __('Note') }}
+                    </label>
+
+                    <textarea
+                        id="note"
+                        name="note"
+                        rows="3"
+                        class="w-full rounded-lg border-gray-300"
+                        placeholder="{{ __('A note is required when putting a project on hold or cancelling it.') }}"
+                    >{{ old('note') }}</textarea>
+
+                    <p class="mt-1 text-sm text-gray-500">
+                        {{ __('Required when the next status is On Hold or Cancelled.') }}
+                    </p>
+
+                    @error('note')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <button
+                    type="submit"
+                    class="inline-flex items-center rounded-lg bg-brand-700 px-5 py-3 font-semibold text-white shadow-sm hover:bg-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
+                >
+                    {{ __('Update Status') }}
+                </button>
+            </form>
+        @else
+            <p class="text-sm text-gray-500">
+                {{ __('This project has reached a final status and cannot be changed.') }}
+            </p>
+        @endif
+    </x-card>
+
+    <x-card>
+        <h2 class="mb-4 text-lg font-semibold">{{ __('Status History') }}</h2>
+        <x-status-history :record="$project" />
+    </x-card>
 
     <x-card>
         <h2 class="mb-4 text-lg font-semibold">{{ __('Project Documents') }}</h2>
