@@ -9,8 +9,7 @@ use App\Models\Event;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    $events = Event::query()
-        ->whereIn('target_audience', ['all', 'citizens'])
+    $events = Event::forPublic()
         ->where('date', '>=', now())
         ->orderBy('date')
         ->limit(3)

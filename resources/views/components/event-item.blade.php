@@ -1,5 +1,5 @@
-{{-- One row of the upcoming events list. <x-event-item :event="$event" /> --}}
-@props(['event'])
+{{-- One row of an events list. Add href to link the title. <x-event-item :event="$event" /> --}}
+@props(['event', 'href' => null])
 
 @php
     $date = $event->date->locale(app()->getLocale());
@@ -12,7 +12,13 @@
         <span class="mt-1 text-xs font-medium leading-none">{{ $date->translatedFormat('M') }}</span>
     </time>
     <div class="min-w-0">
-        <h3 dir="auto" class="font-semibold text-slate-900">{{ $event->title }}</h3>
+        <h3 dir="auto" class="font-semibold text-slate-900">
+            @if ($href)
+                <a href="{{ $href }}" class="hover:text-brand-700 hover:underline">{{ $event->title }}</a>
+            @else
+                {{ $event->title }}
+            @endif
+        </h3>
         <p class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
             <x-icon name="clock" class="size-3.5" />
             <span dir="ltr">{{ $event->date->format('H:i') }}</span>

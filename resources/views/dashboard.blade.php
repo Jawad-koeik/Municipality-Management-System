@@ -3,6 +3,7 @@
 @section('title', __('Dashboard') . ' - ' . __('Municipality Management System'))
 
 @section('content')
+@use('App\Notifications\EventPublished')
 @use('App\Notifications\StatusChanged')
 <div class="space-y-6">
     <div class="bg-white border border-slate-200 rounded-lg p-6 shadow-sm">
@@ -60,7 +61,13 @@
                     <li class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                         <div class="text-start">
                             <p class="{{ $notification->unread() ? 'font-semibold text-slate-900' : 'text-slate-600' }}">
-                                {{ StatusChanged::textFor($notification->data) }}
+                                @if ($notification->type === EventPublished::class)
+                                    <a href="{{ route('events.show', $notification->data['subject_id']) }}" class="hover:text-brand-700 hover:underline">
+                                        {{ EventPublished::textFor($notification->data) }}
+                                    </a>
+                                @else
+                                    {{ StatusChanged::textFor($notification->data) }}
+                                @endif
                             </p>
                             @if ($notification->data['note'] ?? null)
                                 <p class="mt-1 text-slate-600" dir="auto">{{ $notification->data['note'] }}</p>
