@@ -85,9 +85,12 @@ class ProjectController extends Controller
     {
         Gate::authorize('view', $project);
 
-        $project->load(['department', 'tasks', 'documents']);
+        $project->load(['department', 'tasks.assignee', 'documents']);
 
-        return view('projects.show', compact('project'));
+        $doneTasks = $project->tasks->where('status', 'done')->count();
+        $totalTasks = $project->tasks->count();
+
+        return view('projects.show', compact('project', 'doneTasks', 'totalTasks'));
     }
 
     /**

@@ -24,6 +24,7 @@
                 ['route' => 'permits.index', 'label' => 'Permits', 'roles' => ['citizen', 'clerk']],
                 ['route' => 'payments.index', 'label' => 'Payments', 'roles' => ['citizen', 'finance_officer']],
                 ['route' => 'projects.index', 'label' => 'Projects', 'roles' => ['urban_planner']],
+                ['route' => 'my-tasks.index', 'label' => 'My Tasks', 'roles' => \App\Models\Role::STAFF],
                 ['route' => 'employees.index', 'label' => 'Employees', 'roles' => ['hr_manager']],
                 ['route' => 'attendance.index', 'label' => 'Attendance', 'roles' => ['hr_manager', 'finance_officer', 'urban_planner', 'clerk']],
                 ['route' => 'leave-requests.index', 'label' => 'Leave Requests', 'roles' => ['hr_manager', 'finance_officer', 'urban_planner', 'clerk']],

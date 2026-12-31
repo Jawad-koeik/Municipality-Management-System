@@ -44,18 +44,38 @@
         </x-card>
 
         <x-card>
-            <h2 class="mb-4 text-lg font-semibold">{{ __('Project Tasks') }}</h2>
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-lg font-semibold">{{ __('Project Tasks') }}</h2>
+                <x-button size="sm" :href="route('projects.tasks.create', $project)">{{ __('Add Task') }}</x-button>
+            </div>
+
+            <div class="mb-3">
+                <p id="project-progress" class="mb-2 text-sm font-medium">{{ __(':done of :total tasks done', ['done' => $doneTasks, 'total' => $totalTasks]) }}</p>
+                <progress aria-labelledby="project-progress" value="{{ $doneTasks }}" max="{{ max(1, $totalTasks) }}" class="h-2 w-full accent-brand-700"></progress>
+            </div>
 
             @forelse ($project->tasks as $task)
-                <div class="border-b py-3 last:border-0">
-                    <p class="font-medium">{{ $task->title }}</p>
+                <div class="border-b border-slate-200 py-3 last:border-0">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                        <p class="font-medium break-words">{{ $task->title }}</p>
+                        <x-status-badge :status="$task->status" />
+                    </div>
                     <p class="text-sm text-gray-500">
-                        {{ __('Assignee') }}:
-                        {{ $task->assignee?->name ?? '-' }}
+                        {{ __('Assignee') }}: {{ $task->assignee?->name ?? '-' }}
                     </p>
                     <p class="text-sm text-gray-500">
-                        {{ __('Status') }}: {{ __(ucwords(str_replace('_', ' ', $task->status))) }}
+                        {{ __('Start date') }}: {{ $task->start_date?->format('Y-m-d') ?? '-' }}
+                        · {{ __('End date') }}: {{ $task->end_date?->format('Y-m-d') ?? '-' }}
                     </p>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                        <x-button size="sm" variant="secondary" :href="route('projects.tasks.edit', [$project, $task])">{{ __('Edit') }}</x-button>
+                        <form method="POST" action="{{ route('projects.tasks.destroy', [$project, $task]) }}"
+                              onsubmit="return confirm(this.dataset.confirm)" data-confirm="{{ __('Are you sure you want to delete this task?') }}">
+                            @csrf
+                            @method('DELETE')
+                            <x-button size="sm" variant="danger">{{ __('Delete') }}</x-button>
+                        </form>
+                    </div>
                 </div>
             @empty
                 <p class="text-sm text-gray-500">{{ __('No tasks have been added yet.') }}</p>
