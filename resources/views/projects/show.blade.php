@@ -107,6 +107,7 @@
                     <textarea
                         id="note"
                         name="note"
+                        maxlength="1000"
                         rows="3"
                         class="w-full rounded-lg border-gray-300"
                         placeholder="{{ __('A note is required when putting a project on hold or cancelling it.') }}"

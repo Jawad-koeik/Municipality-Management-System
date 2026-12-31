@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class ProjectControllerTest extends TestCase
@@ -134,7 +135,9 @@ class ProjectControllerTest extends TestCase
         ]);
     }
 
-    public function test_invalid_project_transition_is_rejected_without_changes(): void
+    #[TestWith(['en', 'Please choose a valid status.'])]
+    #[TestWith(['ar', 'الرجاء اختيار حالة صحيحة.'])]
+    public function test_invalid_project_transition_is_rejected_without_changes(string $locale, string $message): void
     {
         $planner = User::where('email', 'planner@mms.test')->firstOrFail();
 
@@ -143,10 +146,11 @@ class ProjectControllerTest extends TestCase
         ]);
 
         $this->actingAs($planner)
+            ->withSession(['locale' => $locale])
             ->post(route('projects.status', $project), [
                 'status' => 'completed',
             ])
-            ->assertSessionHasErrors('status');
+            ->assertSessionHasErrors(['status' => $message]);
 
         $this->assertDatabaseHas('projects', [
             'id' => $project->id,
@@ -159,5 +163,94 @@ class ProjectControllerTest extends TestCase
             'from_status' => 'planned',
             'to_status' => 'completed',
         ]);
+    }
+
+    #[TestWith(['on_hold', 'en', 'A note is required when putting a project on hold or cancelling it.'])]
+    #[TestWith(['cancelled', 'en', 'A note is required when putting a project on hold or cancelling it.'])]
+    #[TestWith(['on_hold', 'ar', 'يجب إضافة ملاحظة عند إيقاف المشروع مؤقتاً أو إلغائه.'])]
+    #[TestWith(['cancelled', 'ar', 'يجب إضافة ملاحظة عند إيقاف المشروع مؤقتاً أو إلغائه.'])]
+    public function test_hold_and_cancel_require_a_translated_note(string $status, string $locale, string $message): void
+    {
+        $planner = User::where('email', 'planner@mms.test')->firstOrFail();
+        $project = Project::factory()->create(['status' => 'in_progress']);
+
+        $this->actingAs($planner)
+            ->withSession(['locale' => $locale])
+            ->post(route('projects.status', $project), ['status' => $status])
+            ->assertSessionHasErrors(['note' => $message]);
+
+        $this->assertSame('in_progress', $project->fresh()->status);
+        $this->assertCount(1, $project->statusHistories()->get());
+    }
+
+    public function test_project_status_note_cannot_exceed_1000_characters(): void
+    {
+        $planner = User::where('email', 'planner@mms.test')->firstOrFail();
+        $project = Project::factory()->create(['status' => 'in_progress']);
+
+        $this->actingAs($planner)
+            ->withSession(['locale' => 'ar'])
+            ->post(route('projects.status', $project), [
+                'status' => 'on_hold',
+                'note' => str_repeat('م', 1001),
+            ])
+            ->assertSessionHasErrors(['note' => 'الملاحظة طويلة جداً.']);
+
+        $this->assertSame('in_progress', $project->fresh()->status);
+        $this->assertCount(1, $project->statusHistories()->get());
+    }
+
+    public function test_project_status_accepts_a_1000_character_note_and_records_it(): void
+    {
+        $planner = User::where('email', 'planner@mms.test')->firstOrFail();
+        $project = Project::factory()->create(['status' => 'in_progress']);
+        $note = str_repeat('م', 1000);
+
+        $this->actingAs($planner)
+            ->withSession(['locale' => 'ar'])
+            ->post(route('projects.status', $project), [
+                'status' => 'on_hold',
+                'note' => $note,
+            ])
+            ->assertRedirect(route('projects.show', $project))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', 'تم تحديث حالة المشروع بنجاح.');
+
+        $this->assertSame('on_hold', $project->fresh()->status);
+        $this->assertDatabaseHas('status_histories', [
+            'subject_type' => 'project',
+            'subject_id' => $project->id,
+            'from_status' => 'in_progress',
+            'to_status' => 'on_hold',
+            'changed_by' => $planner->id,
+            'note' => $note,
+        ]);
+    }
+
+    public function test_citizen_cannot_change_project_status(): void
+    {
+        $citizen = User::where('email', 'citizen@mms.test')->firstOrFail();
+        $project = Project::factory()->create(['status' => 'planned']);
+
+        $this->actingAs($citizen)
+            ->post(route('projects.status', $project), ['status' => 'in_progress'])
+            ->assertForbidden();
+
+        $this->assertSame('planned', $project->fresh()->status);
+        $this->assertCount(1, $project->statusHistories()->get());
+    }
+
+    public function test_final_project_status_cannot_be_changed(): void
+    {
+        $planner = User::where('email', 'planner@mms.test')->firstOrFail();
+        $project = Project::factory()->create(['status' => 'completed']);
+
+        $this->actingAs($planner)
+            ->withSession(['locale' => 'ar'])
+            ->post(route('projects.status', $project), ['status' => 'in_progress'])
+            ->assertSessionHasErrors(['status' => 'الرجاء اختيار حالة صحيحة.']);
+
+        $this->assertSame('completed', $project->fresh()->status);
+        $this->assertCount(1, $project->statusHistories()->get());
     }
 }
