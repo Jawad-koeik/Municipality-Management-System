@@ -54,9 +54,14 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         // Admin / Mayor has full access (TDD 6.1). Inactive users get nothing.
-        Gate::before(function (User $user) {
+        Gate::before(function (User $user, string $ability, array $arguments) {
             if ($user->status !== 'active') {
                 return false;
+            }
+
+            // DocumentPolicy must also check the parent of project documents for admins.
+            if ($ability === 'view' && ($arguments[0] ?? null) instanceof Document) {
+                return null;
             }
 
             return $user->isAdmin() ? true : null;

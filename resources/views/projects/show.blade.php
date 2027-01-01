@@ -144,14 +144,26 @@
     <x-card>
         <h2 class="mb-4 text-lg font-semibold">{{ __('Project Documents') }}</h2>
 
+        @can('update', $project)
+            <form method="POST" action="{{ route('projects.documents.store', $project) }}" enctype="multipart/form-data"
+                  class="mb-4 space-y-4 rounded-lg border border-slate-200 p-4">
+                @csrf
+                <x-input name="title" :label="__('Document Title')" maxlength="150" required
+                         :help="__('Use the same title to upload a new version.')" />
+                <x-input name="document" type="file" :label="__('Document')" accept=".pdf,.jpg,.jpeg,.png" required
+                         :help="__('PDF, JPG or PNG (max 5 MB).')" />
+                <x-button>{{ __('Upload Document') }}</x-button>
+            </form>
+        @endcan
+
         @forelse ($project->documents as $document)
             <div class="flex flex-wrap items-center justify-between gap-3 border-b py-3 last:border-0">
                 <div>
                     <p class="font-medium">{{ $document->title }}</p>
                     <p class="text-sm text-gray-500">
                         {{ __('Version') }} {{ $document->version }}
-                        · {{ $document->uploader?->name ?? '-' }}
-                        · {{ $document->created_at?->format('Y-m-d') }}
+                        · {{ __('Uploaded by') }}: {{ $document->uploader?->name ?? '-' }}
+                        · {{ __('Uploaded at') }}: {{ $document->created_at?->format('Y-m-d H:i') ?? '-' }}
                     </p>
                 </div>
 
