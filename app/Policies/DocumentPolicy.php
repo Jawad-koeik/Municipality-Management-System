@@ -3,18 +3,25 @@
 namespace App\Policies;
 
 use App\Models\Document;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
 class DocumentPolicy
 {
     /**
-     * You can download a document if you uploaded it or if you may view
-     * the record it belongs to (checked with that record's own policy).
+     * Project documents always inherit the project's access rules; uploading
+     * a project document does not grant permanent access to it.
      */
     public function view(User $user, Document $document): bool
     {
-        if ($document->uploaded_by === $user->id) {
+        if (in_array($document->documentable_type, [Project::class, (new Project)->getMorphClass()], true)) {
+            $project = $document->documentable;
+
+            return $project instanceof Project && Gate::forUser($user)->allows('view', $project);
+        }
+
+        if ($user->isAdmin() || $document->uploaded_by === $user->id) {
             return true;
         }
 

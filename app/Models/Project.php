@@ -9,12 +9,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['name', 'department_id', 'budget', 'start_date', 'end_date', 'status'])]
 class Project extends Model
 {
-    use HasDocuments, HasFactory, HasStatusHistory, SoftDeletes;
+    use HasDocuments, HasFactory, HasStatusHistory, SoftDeletes {
+        HasDocuments::documents as private documentRelation;
+    }
 
     protected $attributes = [
         'status' => 'planned',
@@ -48,6 +51,11 @@ class Project extends Model
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
+    }
+
+    public function documents(): MorphMany
+    {
+        return $this->documentRelation()->with('uploader');
     }
 
     public function expenses(): HasMany
