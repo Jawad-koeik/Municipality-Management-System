@@ -1,6 +1,9 @@
 
 {
     "Municipality Management System": "نظام إدارة البلدية",
+    "Bills": "الفواتير",
+    "New Bill": "فاتورة جديدة",
+    "...": "...",
     "Dashboard": "لوحة التحكم",
     "Log in": "تسجيل الدخول",
     "Register": "إنشاء حساب",
@@ -117,6 +120,18 @@
     "Monday to Friday, 8:00 to 14:00": "من الاثنين إلى الجمعة، من 8:00 حتى 14:00",
     "Quick links": "روابط سريعة",
     "All rights reserved.": "جميع الحقوق محفوظة.",
+    "The payment was declined. Please try again.": "تم رفض عملية الدفع. يرجى المحاولة مرة أخرى.",
+    "My Bills & Payments": "فواتيري ومدفوعاتي",
+    "Unpaid Bills": "الفواتير غير المدفوعة",
+    "No unpaid bills.": "لا توجد فواتير غير مدفوعة.",
+    "Payment History": "سجل المدفوعات",
+    "No payments yet.": "لا توجد مدفوعات بعد.",
+    "Pay Now": "ادفع الآن",
+    "Simulate decline": "محاكاة رفض الدفع",
+    "Date": "التاريخ",
+    "Receipt": "الإيصال",
+    "Payment successful. Receipt: :receipt": "تم الدفع بنجاح. رقم الإيصال: :receipt",
+    "This bill is no longer unpaid.": "هذه الفاتورة لم تعد غير مدفوعة.",
     "Manage municipal projects and track their progress.": "إدارة المشاريع البلدية ومتابعة تقدمها.",
     "Add Project": "إضافة مشروع",
     "Status": "الحالة",
@@ -465,3 +480,4 @@
     "Events: :count": "عدد الفعاليات: :count",
     "and :count more": "و :count أخرى"
 }
+

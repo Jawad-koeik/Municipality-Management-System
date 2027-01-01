@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BelongsToCitizen;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['citizen_id', 'bill_type', 'description', 'amount', 'period_start', 'period_end', 'due_date', 'billable_type', 'billable_id', 'issued_by'])]
 class Bill extends Model
 {
-    use BelongsToCitizen, SoftDeletes;
+    use BelongsToCitizen,HasFactory, SoftDeletes;
 
     protected $attributes = [
         'status' => 'unpaid',
@@ -48,5 +49,10 @@ class Bill extends Model
     public function issuer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'issued_by');
+    }
+
+    public function isUnpaid(): bool
+    {
+        return $this->status === 'unpaid';
     }
 }
